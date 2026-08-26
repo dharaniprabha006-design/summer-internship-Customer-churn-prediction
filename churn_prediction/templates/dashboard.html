@@ -1,0 +1,183 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Churn Prediction System{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="dashboard-header">
+        <div>
+            <h1><i class="fas fa-chart-pie"></i> Dashboard</h1>
+            <p>Real-time churn analytics and insights</p>
+        </div>
+        <div class="dashboard-actions">
+            <a href="{{ url_for('customer_form') }}" class="btn btn-primary">
+                <i class="fas fa-user-plus"></i> Add Customer
+            </a>
+            <a href="{{ url_for('history') }}" class="btn btn-secondary">
+                <i class="fas fa-history"></i> View History
+            </a>
+        </div>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon blue">
+                <i class="fas fa-users"></i>
+            </div>
+            <div class="stat-info">
+                <span class="number">{{ stats.total }}</span>
+                <span class="label">Total Customers</span>
+            </div>
+        </div>
+        <div class="stat-card churn">
+            <div class="stat-icon red">
+                <i class="fas fa-exclamation-triangle"></i>
+            </div>
+            <div class="stat-info">
+                <span class="number">{{ stats.churned }}</span>
+                <span class="label">Churned Customers</span>
+            </div>
+        </div>
+        <div class="stat-card non-churn">
+            <div class="stat-icon green">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            <div class="stat-info">
+                <span class="number">{{ stats.non_churned }}</span>
+                <span class="label">Non-Churned Customers</span>
+            </div>
+        </div>
+        <div class="stat-card rate">
+            <div class="stat-icon purple">
+                <i class="fas fa-percentage"></i>
+            </div>
+            <div class="stat-info">
+                <span class="number">{{ "%.1f"|format(stats.churn_rate) }}%</span>
+                <span class="label">Churn Rate</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="charts-grid">
+        <div class="chart-container">
+            <div class="chart-header">
+                <h3>Churn Distribution</h3>
+            </div>
+            <canvas id="pieChart"></canvas>
+        </div>
+        <div class="chart-container">
+            <div class="chart-header">
+                <h3>Customer Overview</h3>
+            </div>
+            <canvas id="barChart"></canvas>
+        </div>
+    </div>
+
+    <div class="recent-predictions">
+        <h3><i class="fas fa-clock"></i> Recent Predictions</h3>
+        <div class="table-container">
+            <table class="history-table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Customer</th>
+                        <th>Tenure</th>
+                        <th>Contract</th>
+                        <th>Churn</th>
+                        <th>Probability</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for customer in customers[:5] %}
+                    <tr>
+                        <td>{{ customer.prediction_date.strftime('%Y-%m-%d %H:%M') }}</td>
+                        <td>{{ customer.customer_name }}</td>
+                        <td>{{ customer.tenure }} mo</td>
+                        <td>{{ customer.contract_type }}</td>
+                        <td>
+                            <span class="badge {% if customer.churn_prediction %}badge-danger{% else %}badge-success{% endif %}">
+                                {{ 'Yes' if customer.churn_prediction else 'No' }}
+                            </span>
+                        </td>
+                        <td>{{ "%.1f"|format(customer.churn_probability) }}%</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="6" class="empty-state">No predictions found</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Fetch data from API
+    fetch('/api/stats')
+        .then(response => response.json())
+        .then(data => {
+            // Pie Chart
+            const ctx1 = document.getElementById('pieChart').getContext('2d');
+            new Chart(ctx1, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Churned', 'Non-Churned'],
+                    datasets: [{
+                        data: [data.churned, data.non_churned],
+                        backgroundColor: ['#ef4444', '#10b981'],
+                        borderWidth: 3,
+                        borderColor: '#fff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                padding: 20,
+                                usePointStyle: true,
+                                pointStyle: 'circle'
+                            }
+                        }
+                    },
+                    cutout: '65%'
+                }
+            });
+
+            // Bar Chart
+            const ctx2 = document.getElementById('barChart').getContext('2d');
+            new Chart(ctx2, {
+                type: 'bar',
+                data: {
+                    labels: ['Total', 'Churned', 'Non-Churned'],
+                    datasets: [{
+                        label: 'Customers',
+                        data: [data.total, data.churned, data.non_churned],
+                        backgroundColor: ['#3b82f6', '#ef4444', '#10b981'],
+                        borderColor: ['#2563eb', '#dc2626', '#059669'],
+                        borderWidth: 2,
+                        borderRadius: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                stepSize: 1
+                            }
+                        }
+                    }
+                }
+            });
+        });
+</script>
+{% endblock %}

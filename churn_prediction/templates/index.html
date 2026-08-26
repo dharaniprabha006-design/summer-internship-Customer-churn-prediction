@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+
+{% block title %}Home - Churn Prediction System{% endblock %}
+
+{% block content %}
+<header class="hero">
+    <div class="hero-content">
+        <div class="hero-badge">
+            <span>🚀 AI-Powered</span>
+        </div>
+        <h1>Predict Customer <span>Churn</span> with Confidence</h1>
+        <p>Advanced machine learning to identify customers at risk of leaving, helping you take proactive retention actions.</p>
+        <div class="hero-buttons">
+            <a href="{{ url_for('login') }}" class="btn btn-primary btn-lg">
+                <i class="fas fa-rocket"></i> Get Started
+            </a>
+            <a href="#features" class="btn btn-secondary btn-lg">
+                <i class="fas fa-info-circle"></i> Learn More
+            </a>
+        </div>
+        <div class="hero-stat">
+            <div class="hero-stat-item">
+                <span class="number">95%</span>
+                <span class="label">Model Accuracy</span>
+            </div>
+            <div class="hero-stat-item">
+                <span class="number">10+</span>
+                <span class="label">Features Analyzed</span>
+            </div>
+            <div class="hero-stat-item">
+                <span class="number">24/7</span>
+                <span class="label">Real-time Predictions</span>
+            </div>
+        </div>
+    </div>
+</header>
+
+<section id="features" class="features-section">
+    <div class="container">
+        <h2 class="section-title">Why Choose <span>ChurnPredict</span></h2>
+        <p class="section-subtitle">Comprehensive churn analysis with actionable insights</p>
+        
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon">📊</div>
+                <h3>Advanced Analytics</h3>
+                <p>Analyze customer behavior patterns and identify churn indicators with our ML-powered engine.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🎯</div>
+                <h3>Accurate Predictions</h3>
+                <p>Our Random Forest model achieves 95% accuracy in predicting customer churn.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">📈</div>
+                <h3>Interactive Dashboard</h3>
+                <p>Visualize churn statistics, trends, and patterns with beautiful real-time charts.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">📝</div>
+                <h3>Prediction History</h3>
+                <p>Track all predictions and churn reasons for better decision making.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🔒</div>
+                <h3>Data Security</h3>
+                <p>Your data is secure with enterprise-grade encryption and access control.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">⚡</div>
+                <h3>Real-time Insights</h3>
+                <p>Get instant churn predictions with probability scores for every customer.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="cta-section">
+    <div class="container">
+        <h2>Ready to Reduce Customer Churn?</h2>
+        <p>Start predicting churn today and improve your customer retention rates.</p>
+        <a href="{{ url_for('login') }}" class="btn btn-primary btn-lg">
+            <i class="fas fa-arrow-right"></i> Start Now
+        </a>
+    </div>
+</section>
+{% endblock %}
